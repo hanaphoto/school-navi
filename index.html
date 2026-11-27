@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e07b39">
+<title>学校行事・運動会 撮影ナビ｜フォト屋 花ちゃん工房</title>
+<style>
+:root{
+  --accent:#e07b39; --accent-dark:#c2611f; --bg:#fff8f1; --card:#ffffff;
+  --text:#33302b; --muted:#8a8175; --line:#f0e2d3; --ok:#3d9d63; --skip:#9a917f;
+  --danger:#c0392b; --radius:14px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+  background:var(--bg); color:var(--text); font-size:16px; line-height:1.55; padding-bottom:86px;}
+header{position:sticky; top:0; z-index:20; background:var(--accent); color:#fff; padding:12px 16px;
+  display:flex; align-items:center; justify-content:space-between; box-shadow:0 2px 6px rgba(0,0,0,.12);}
+header .title{font-size:17px; font-weight:700;}
+header .title small{display:block; font-size:11px; font-weight:400; opacity:.9;}
+header a{color:#fff; font-size:13px; text-decoration:none; border:1px solid rgba(255,255,255,.7);
+  padding:6px 10px; border-radius:999px; white-space:nowrap;}
+main{max-width:640px; margin:0 auto; padding:14px 14px 10px;}
+.view{display:none;}
+.view.active{display:block;}
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  padding:14px 16px; margin-bottom:12px; box-shadow:0 1px 3px rgba(120,80,30,.05);}
+.card h2{font-size:15px; margin:0 0 8px; color:var(--accent-dark);}
+.card h3{font-size:14px; margin:12px 0 4px;}
+.muted{color:var(--muted); font-size:13px;}
+.big-event{font-size:22px; font-weight:700; margin:2px 0;}
+.next-card{border:2px solid var(--accent); background:#fff3e6;}
+.next-card .label{font-size:12px; font-weight:700; color:var(--accent-dark); letter-spacing:.05em;}
+.next-card .prog-title{font-size:20px; font-weight:700; margin:4px 0;}
+.progressbar{height:10px; background:#f3e7d7; border-radius:999px; overflow:hidden; margin:6px 0 2px;}
+.progressbar > div{height:100%; background:var(--accent); width:0%; transition:width .3s;}
+.progressbar.green > div{background:var(--ok);}
+button{font:inherit; cursor:pointer; border:none; border-radius:10px; padding:10px 14px;
+  background:var(--accent); color:#fff; font-weight:600; min-height:44px;}
+button.secondary{background:#fff; color:var(--accent-dark); border:1.5px solid var(--accent);}
+button.ghost{background:#f7efe4; color:var(--text); font-weight:500;}
+button.danger{background:#fff; color:var(--danger); border:1.5px solid var(--danger);}
+button.small{min-height:38px; padding:6px 10px; font-size:14px; border-radius:8px;}
+button:disabled{opacity:.45; cursor:default;}
+input,select,textarea{font:inherit; width:100%; padding:10px 12px; border:1.5px solid var(--line);
+  border-radius:10px; background:#fff; color:var(--text); min-height:44px;}
+textarea{min-height:64px; resize:vertical;}
+label.f{display:block; font-size:13px; font-weight:600; margin:12px 0 4px; color:#6b6154;}
+label.f:first-child{margin-top:0;}
+.check-item{display:flex; align-items:flex-start; gap:10px; padding:10px 4px; border-bottom:1px solid var(--line);}
+.check-item:last-child{border-bottom:none;}
+.check-item input[type=checkbox]{width:24px; height:24px; min-height:24px; margin-top:2px; accent-color:var(--ok); flex:none;}
+.check-item .txt{flex:1;}
+.check-item.done .txt{color:var(--muted); text-decoration:line-through;}
+.icon-btn{background:none; color:var(--muted); min-height:36px; padding:4px 8px; font-size:15px;}
+.chips{display:flex; gap:8px; overflow-x:auto; padding:2px 0 10px; -webkit-overflow-scrolling:touch;}
+.chip{flex:none; border:1.5px solid var(--accent); background:#fff; color:var(--accent-dark);
+  border-radius:999px; padding:8px 14px; font-weight:600; min-height:40px;}
+.chip.active{background:var(--accent); color:#fff;}
+.guide-sec{margin-bottom:10px;}
+.guide-sec .h{font-size:13px; font-weight:700; color:var(--accent-dark); margin-bottom:2px;}
+.prog{border:1px solid var(--line); border-radius:var(--radius); background:#fff; padding:12px 14px; margin-bottom:10px;}
+.prog .top{display:flex; justify-content:space-between; gap:8px; align-items:flex-start;}
+.prog .ptitle{font-size:17px; font-weight:700;}
+.prog .ptime{color:var(--accent-dark); font-weight:700; white-space:nowrap;}
+.prog.done{opacity:.75;} .prog.skip{opacity:.6;}
+.status-btns{display:flex; gap:6px; margin-top:10px;}
+.status-btns button{flex:1; min-height:40px; font-size:14px; padding:6px 4px;}
+.st-todo{background:#f7efe4; color:var(--text);}
+.st-todo.on{background:var(--accent); color:#fff;}
+.st-done{background:#eef7f1; color:var(--ok);}
+.st-done.on{background:var(--ok); color:#fff;}
+.st-skip{background:#f2efe9; color:var(--skip);}
+.st-skip.on{background:var(--skip); color:#fff;}
+.prog .ops{display:flex; gap:4px; margin-top:8px; justify-content:flex-end;}
+nav.tabbar{position:fixed; left:0; right:0; bottom:0; z-index:30; background:#fff; border-top:1px solid var(--line);
+  display:flex; padding-bottom:env(safe-area-inset-bottom); box-shadow:0 -2px 8px rgba(120,80,30,.06);}
+nav.tabbar button{flex:1; background:none; color:var(--muted); border-radius:0; min-height:58px;
+  font-size:12px; font-weight:600; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:6px 2px;}
+nav.tabbar button .ic{font-size:20px; line-height:1;}
+nav.tabbar button.active{color:var(--accent-dark);}
+.toast{position:fixed; left:50%; transform:translateX(-50%); bottom:96px; z-index:50; background:#33302b; color:#fff;
+  padding:10px 16px; border-radius:999px; font-size:14px; opacity:0; pointer-events:none; transition:opacity .25s; max-width:88vw; text-align:center;}
+.toast.show{opacity:.95;}
+.hidden{display:none !important;}
+.row{display:flex; gap:8px;} .row > *{flex:1;}
+.notice{background:#fff8ec; border:1px solid #f0d9ae; border-radius:10px; padding:10px 12px; font-size:13px;}
+footer{max-width:640px; margin:0 auto; padding:6px 16px 0; color:var(--muted); font-size:12px; text-align:center;}
+footer a{color:var(--accent-dark);}
+</style>
+</head>
+<body>
+<header>
+  <div class="title">学校行事・運動会 撮影ナビ<small>フォト屋 花ちゃん工房</small></div>
+  <a href="manual.html">説明書</a>
+</header>
+<main>
+
+<!-- ホーム -->
+<section id="view-home" class="view active">
+  <div class="card" id="home-event-card">
+    <h2>今日の行事</h2>
+    <div id="home-event-body"></div>
+  </div>
+  <div class="card next-card" id="home-next-card">
+    <div class="label">次の出番</div>
+    <div id="home-next-body"></div>
+  </div>
+  <div class="card">
+    <h2>進み具合</h2>
+    <div>事前チェック <span id="home-check-text" class="muted"></span></div>
+    <div class="progressbar" id="home-check-bar"><div></div></div>
+    <div style="margin-top:10px;">撮影 <span id="home-prog-text" class="muted"></span></div>
+    <div class="progressbar green" id="home-prog-bar"><div></div></div>
+  </div>
+  <div class="card">
+    <h2>使い方</h2>
+    <p class="muted" style="margin:0;">下の「設定」で行事を登録 → 「出番」でプログラムを追加 → 「チェック」で準備を確認 → 当日はホームで「次の出番」を見ながら撮影し、撮れたら「出番」で撮影済みにします。種目別の撮り方は「ガイド」にあります。</p>
+  </div>
+</section>
+
+<!-- 事前チェック -->
+<section id="view-check" class="view">
+  <div class="card">
+    <h2>事前チェック</h2>
+    <div><span id="check-text"></span></div>
+    <div class="progressbar green" id="check-bar"><div></div></div>
+    <div id="check-list"></div>
+  </div>
+  <div class="card">
+    <h2>項目を追加</h2>
+    <label class="f" for="new-check-label">新しいチェック項目</label>
+    <input id="new-check-label" type="text" placeholder="例：予備のSDカードを入れた">
+    <div style="margin-top:10px;"><button id="add-check-btn" style="width:100%;">追加する</button></div>
+    <div style="margin-top:10px;"><button id="reset-check-btn" class="ghost" style="width:100%;">初期項目に戻す</button></div>
+  </div>
+</section>
+
+<!-- 撮影ガイド -->
+<section id="view-guide" class="view">
+  <div class="chips" id="guide-chips"></div>
+  <div class="card" id="guide-body"></div>
+  <p class="muted">設定の目安は、どれも「出発点」です。会場の明るさや被写体の動きで変わるので、試し撮りをして調整してください。</p>
+</section>
+
+<!-- 出番・予定 -->
+<section id="view-prog" class="view">
+  <div id="prog-list"></div>
+  <div class="card">
+    <h2 id="prog-form-title">出番を追加</h2>
+    <input type="hidden" id="pf-id">
+    <label class="f" for="pf-title">演目・競技名（必須）</label>
+    <input id="pf-title" type="text" placeholder="例：かけっこ">
+    <div class="row">
+      <div><label class="f" for="pf-time">開始予定時刻</label><input id="pf-time" type="time"></div>
+      <div><label class="f" for="pf-turn">出番・順番</label><input id="pf-turn" type="text" placeholder="例：第3組"></div>
+    </div>
+    <label class="f" for="pf-class">学年・組</label>
+    <input id="pf-class" type="text" placeholder="例：2年3組">
+    <label class="f" for="pf-place">撮影場所</label>
+    <input id="pf-place" type="text" placeholder="例：ゴール付近">
+    <label class="f" for="pf-moment">撮影したい瞬間</label>
+    <input id="pf-moment" type="text" placeholder="例：ゴール直前">
+    <label class="f" for="pf-memo">メモ</label>
+    <textarea id="pf-memo" placeholder="気をつけることなど"></textarea>
+    <div class="row" style="margin-top:12px;">
+      <button id="pf-save">保存する</button>
+      <button id="pf-cancel" class="ghost hidden">編集をやめる</button>
+    </div>
+  </div>
+</section>
+
+<!-- 設定 -->
+<section id="view-settings" class="view">
+  <div class="card">
+    <h2>行事設定</h2>
+    <label class="f" for="ev-name">行事名（必須）</label>
+    <input id="ev-name" type="text" placeholder="例：秋の運動会">
+    <label class="f" for="ev-type">行事の種類</label>
+    <select id="ev-type">
+      <option value="sports_day">運動会・体育祭</option>
+      <option value="performance">発表会・お遊戯会</option>
+      <option value="music">合唱・音楽会</option>
+      <option value="play">劇・学芸会</option>
+      <option value="ceremony">卒業式・入学式</option>
+      <option value="other">その他</option>
+    </select>
+    <label class="f" for="ev-date">開催日</label>
+    <input id="ev-date" type="date">
+    <label class="f" for="ev-venue">会場</label>
+    <input id="ev-venue" type="text" placeholder="例：小学校グラウンド">
+    <div class="row">
+      <div><label class="f" for="ev-child">子どもの呼び名</label><input id="ev-child" type="text" placeholder="任意"></div>
+      <div><label class="f" for="ev-class">学年・クラス</label><input id="ev-class" type="text" placeholder="例：2年3組"></div>
+    </div>
+    <label class="f" for="ev-device">撮影機材</label>
+    <select id="ev-device">
+      <option value="smartphone">スマホ</option>
+      <option value="camera">カメラ</option>
+      <option value="both">スマホとカメラ両方</option>
+    </select>
+    <div style="margin-top:14px;"><button id="ev-save" style="width:100%;">行事設定を保存する</button></div>
+  </div>
+  <div class="card">
+    <h2>データ管理</h2>
+    <p class="muted">データはこの端末のブラウザ内にだけ保存されます。機種変更などの前に、バックアップを書き出してください。</p>
+    <div class="row">
+      <button id="export-btn" class="secondary">バックアップを書き出す</button>
+      <button id="import-btn" class="secondary">バックアップを読み込む</button>
+    </div>
+    <input type="file" id="import-file" accept="application/json,.json" class="hidden">
+    <div style="margin-top:10px;"><button id="wipe-btn" class="danger" style="width:100%;">全データを初期化する</button></div>
+  </div>
+  <div class="card">
+    <h2>ご注意</h2>
+    <div class="notice">入力した内容は、この端末のブラウザ内にだけ保存され、外部へ送信されることはありません。共有の端末では、名前や学校名などを残さないようご注意ください。また、他のお子さんが写った写真をSNSなどで共有する際は、学校の案内や各家庭の方針に配慮してください。</div>
+    <p class="muted" style="margin-top:10px;">詳しい使い方は <a href="manual.html">説明書</a> をご覧ください。</p>
+  </div>
+</section>
+
+</main>
+<footer>学校行事・運動会 撮影ナビ v1.0 ｜ フォト屋 花ちゃん工房 ｜ <a href="manual.html">説明書</a></footer>
+
+<nav class="tabbar" id="tabbar">
+  <button data-view="home" class="active"><span class="ic">🏠</span>ホーム</button>
+  <button data-view="check"><span class="ic">✅</span>チェック</button>
+  <button data-view="guide"><span class="ic">📖</span>ガイド</button>
+  <button data-view="prog"><span class="ic">🎬</span>出番</button>
+  <button data-view="settings"><span class="ic">⚙️</span>設定</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+var LS_KEY = "hanaphoto_school_navi_v1";
+var DEFAULT_CHECKLIST = [
+  "バッテリーを充電した",
+  "予備バッテリー・モバイルバッテリーを用意した",
+  "SDカードを入れた／スマホの空き容量を確認した",
+  "レンズ（スマホのレンズも）を拭いた",
+  "撮影モードと設定を確認した",
+  "カメラ・スマホの日付と時刻が合っている",
+  "ズームの動きを確認した",
+  "撮影できる場所とルール（学校の案内）を確認した",
+  "プログラムと子どもの出番を確認した",
+  "家族との撮影分担を決めた"
+];
+var GUIDES = [
+  { id:"run", name:"かけっこ・リレー", secs:[
+    ["立ち位置の考え方","学校指定の撮影エリアの中で、ゴール方向が見える斜め前方が狙いやすいです。スタート直後は小さく写るので、近づいてくる後半からゴール付近が撮りやすい場面です。"],
+    ["狙う瞬間","スタート前の表情、走っている最中、ゴール直前から直後。"],
+    ["カメラ設定の目安","シャッタースピード 1/500秒以上が出発点です。明るい屋外なら無理なく速くできます。"],
+    ["スマホ撮影のポイント","ズームは控えめに（デジタルズームは画質が落ちます）。連写はシャッターボタンの長押しなどを使い、撮る位置を先に決めて待ち構えましょう。"],
+    ["マナー・注意","撮影エリアからはみ出さないこと。コースや進行の妨げになる場所には立たないでください。"]
+  ]},
+  { id:"dance", name:"ダンス・お遊戯", secs:[
+    ["立ち位置の考え方","隊形全体が見える場所が基本です。正面寄りだと表情と動きがそろって写ります。"],
+    ["狙う瞬間","決めポーズ、隊形が変わる場面、最後のポーズとお辞儀。"],
+    ["カメラ設定の目安","シャッタースピード 1/250秒程度が出発点です。動きが速い演目ではもう少し速くします。"],
+    ["スマホ撮影のポイント","アップだけでなく全体も撮りましょう。動画と写真を両方残すなら、担当を家族で分けるのも手です。"],
+    ["マナー・注意","周りの観覧の妨げにならない高さ・位置で撮ってください。"]
+  ]},
+  { id:"stage", name:"合奏・合唱・劇", secs:[
+    ["立ち位置の考え方","指定された観覧・撮影場所から撮ります。自分の子どもの立ち位置を、プログラムや並び順で事前に確認しておきましょう。"],
+    ["狙う瞬間","演奏・合唱中の表情、見せ場、終わった直後の表情。"],
+    ["カメラ設定の目安","被写体の動きは小さいので 1/125〜1/250秒程度が出発点です。暗い会場では、ブレるよりISO感度を上げてシャッタースピードを確保する方が失敗が少なくなります。背景が暗く主役にスポットライトが当たる場面では顔が白く飛びやすいので、露出補正を少しマイナスにするのも手です。"],
+    ["スマホ撮影のポイント","画面の明るさを落として撮ると、周囲への配慮と電池の節約になります。ズームしすぎると暗くブレやすいので控えめに。"],
+    ["マナー・注意","フラッシュは原則使わないでください。シャッター音や画面の光が周りの迷惑にならないよう配慮しましょう。"]
+  ]},
+  { id:"ceremony", name:"式典・集合写真", secs:[
+    ["立ち位置の考え方","式典中は席から動かないのが基本です。撮れる場面は入退場や呼名など限られるので、無理に狙わず、見届ける場面も大切にしてください。"],
+    ["狙う瞬間","入場、呼名への返事、証書授与（撮れる場合）、退場、そして式の後の校門・看板前。"],
+    ["カメラ設定の目安","室内は暗いことが多いので、ブレ防止を優先する考え方は合奏・合唱と同じです。集合写真では全員にピントが合うよう、絞りは開けすぎないようにします。"],
+    ["スマホ撮影のポイント","式の前後に看板前や校門で撮る分を計画しておくと、当日あわてません。"],
+    ["マナー・注意","静粛が求められる場面では、シャッター音と画面の明るさに特に配慮してください。撮影禁止の案内がある場合は必ず従いましょう。"]
+  ]},
+  { id:"free", name:"その他・自由撮影", secs:[
+    ["立ち位置の考え方","まず全体が分かる1枚を撮ってから、表情のアップに寄っていきましょう。"],
+    ["狙う瞬間","活動中の自然な表情、友達や先生との様子、道具や作品など当日の記録になるもの。"],
+    ["カメラ設定の目安","屋外の昼間はオートで十分なことが多いです。逆光では顔が暗くなるので、露出補正を少しプラスにするか、撮る角度を変えてみてください。"],
+    ["スマホ撮影のポイント","連写で数枚撮って後から選ぶと、失敗が減ります。"],
+    ["マナー・注意","他の子どもが写る写真の扱い（SNS共有など）は、学校の案内や各家庭の方針に配慮してください。"]
+  ]}
+];
+var TYPE_LABEL = {sports_day:"運動会・体育祭", performance:"発表会・お遊戯会", music:"合唱・音楽会", play:"劇・学芸会", ceremony:"卒業式・入学式", other:"その他"};
+var DEVICE_LABEL = {smartphone:"スマホ", camera:"カメラ", both:"スマホとカメラ両方"};
+
+var state = null;
+var currentGuide = "run";
+
+function uid(prefix){ return prefix + Date.now().toString(36) + Math.floor(Math.random()*100000).toString(36); }
+function defaultState(){
+  return {
+    version: 1,
+    event: { name:"", type:"sports_day", date:"", venue:"", childLabel:"", classLabel:"", device:"both" },
+    checklist: DEFAULT_CHECKLIST.map(function(label,i){ return { id:"c"+(i+1), label:label, done:false }; }),
+    programs: [],
+    updatedAt: new Date().toISOString()
+  };
+}
+function loadState(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(!raw) return defaultState();
+    var data = JSON.parse(raw);
+    if(!data || data.version !== 1 || !data.event || !Array.isArray(data.checklist) || !Array.isArray(data.programs)){
+      showToast("保存データの形式が違うため、読み込めませんでした");
+      return defaultState();
+    }
+    return data;
+  }catch(e){ return defaultState(); }
+}
+function saveState(){
+  state.updatedAt = new Date().toISOString();
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+  catch(e){ showToast("保存できませんでした。ブラウザの空き容量をご確認ください"); }
+}
+var toastTimer = null;
+function showToast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2400);
+}
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function fmtDate(dstr){
+  if(!dstr) return "";
+  var p = dstr.split("-");
+  if(p.length !== 3) return dstr;
+  var dt = new Date(Number(p[0]), Number(p[1])-1, Number(p[2]));
+  var wd = ["日","月","火","水","木","金","土"][dt.getDay()];
+  return Number(p[0]) + "年" + Number(p[1]) + "月" + Number(p[2]) + "日（" + wd + "）";
+}
+function sortedPrograms(){
+  var arr = state.programs.slice();
+  arr.sort(function(a,b){
+    var at = a.time ? a.time : "99:99", bt = b.time ? b.time : "99:99";
+    if(at !== bt) return at < bt ? -1 : 1;
+    return (a.order || 0) - (b.order || 0);
+  });
+  return arr;
+}
+function nextProgram(){
+  var arr = sortedPrograms();
+  for(var i=0;i<arr.length;i++){ if(arr[i].status === "todo") return arr[i]; }
+  return null;
+}
+
+/* ---------- render ---------- */
+function renderHome(){
+  var ev = state.event, body = document.getElementById("home-event-body");
+  if(!ev.name){
+    body.innerHTML = '<p class="muted" style="margin:0;">まだ行事が登録されていません。下の「設定」から行事名を登録してください。</p>';
+  } else {
+    var lines = '<div class="big-event">' + esc(ev.name) + '</div>';
+    var sub = [];
+    if(ev.date) sub.push(fmtDate(ev.date));
+    sub.push(TYPE_LABEL[ev.type] || "");
+    if(ev.venue) sub.push(esc(ev.venue));
+    lines += '<div class="muted">' + sub.join(" ｜ ") + '</div>';
+    var sub2 = [];
+    if(ev.childLabel) sub2.push(esc(ev.childLabel));
+    if(ev.classLabel) sub2.push(esc(ev.classLabel));
+    sub2.push("機材：" + (DEVICE_LABEL[ev.device] || ""));
+    lines += '<div class="muted">' + sub2.join(" ｜ ") + '</div>';
+    body.innerHTML = lines;
+  }
+  var nb = document.getElementById("home-next-body");
+  var nx = nextProgram();
+  if(state.programs.length === 0){
+    nb.innerHTML = '<p class="muted" style="margin:4px 0 0;">出番がまだ登録されていません。「出番」からプログラムを追加してください。</p>';
+  } else if(!nx){
+    nb.innerHTML = '<div class="prog-title">すべて完了しました 🎉</div><p class="muted" style="margin:0;">登録した出番はすべて撮影済み（または撮影不要）です。おつかれさまでした。</p>';
+  } else {
+    var h = '<div class="prog-title">' + esc(nx.title) + '</div>';
+    var meta = [];
+    if(nx.time) meta.push("⏰ " + esc(nx.time));
+    if(nx.turn) meta.push(esc(nx.turn));
+    if(nx.classLabel) meta.push(esc(nx.classLabel));
+    if(meta.length) h += '<div>' + meta.join(" ｜ ") + '</div>';
+    if(nx.place) h += '<div>📍 撮影場所：' + esc(nx.place) + '</div>';
+    if(nx.moment) h += '<div>🎯 狙う瞬間：' + esc(nx.moment) + '</div>';
+    if(nx.memo) h += '<div class="muted">メモ：' + esc(nx.memo) + '</div>';
+    h += '<div style="margin-top:10px;"><button id="home-done-btn" style="width:100%;">この出番を撮影済みにする</button></div>';
+    nb.innerHTML = h;
+    document.getElementById("home-done-btn").addEventListener("click", function(){
+      nx.status = "done"; saveState(); renderAll(); showToast("撮影済みにしました");
+    });
+  }
+  var cDone = state.checklist.filter(function(c){ return c.done; }).length;
+  document.getElementById("home-check-text").textContent = cDone + " / " + state.checklist.length;
+  document.querySelector("#home-check-bar > div").style.width =
+    (state.checklist.length ? Math.round(cDone / state.checklist.length * 100) : 0) + "%";
+  var pDone = state.programs.filter(function(p){ return p.status === "done"; }).length;
+  var pSkip = state.programs.filter(function(p){ return p.status === "skip"; }).length;
+  var pTodo = state.programs.filter(function(p){ return p.status === "todo"; }).length;
+  document.getElementById("home-prog-text").textContent =
+    "撮影済み " + pDone + " / 全" + state.programs.length + (pSkip ? "（撮影不要 " + pSkip + "）" : "") + (pTodo ? "（未撮影 " + pTodo + "）" : "");
+  document.querySelector("#home-prog-bar > div").style.width =
+    (state.programs.length ? Math.round((pDone + pSkip) / state.programs.length * 100) : 0) + "%";
+}
+function renderCheck(){
+  var list = document.getElementById("check-list");
+  var html = "";
+  state.checklist.forEach(function(c){
+    html += '<div class="check-item' + (c.done ? " done" : "") + '">'
+      + '<input type="checkbox" data-check="' + c.id + '"' + (c.done ? " checked" : "") + '>'
+      + '<div class="txt">' + esc(c.label) + '</div>'
+      + '<button class="icon-btn" data-check-del="' + c.id + '" title="削除">✕</button></div>';
+  });
+  list.innerHTML = html || '<p class="muted">項目がありません。下から追加するか、初期項目に戻してください。</p>';
+  list.querySelectorAll("[data-check]").forEach(function(el){
+    el.addEventListener("change", function(){
+      var item = state.checklist.find(function(c){ return c.id === el.getAttribute("data-check"); });
+      if(item){ item.done = el.checked; saveState(); renderCheck(); renderHome(); }
+    });
+  });
+  list.querySelectorAll("[data-check-del]").forEach(function(el){
+    el.addEventListener("click", function(){
+      if(!confirm("このチェック項目を削除しますか？")) return;
+      var id = el.getAttribute("data-check-del");
+      state.checklist = state.checklist.filter(function(c){ return c.id !== id; });
+      saveState(); renderCheck(); renderHome();
+    });
+  });
+  var done = state.checklist.filter(function(c){ return c.done; }).length;
+  document.getElementById("check-text").textContent = done + " / " + state.checklist.length + " 完了";
+  document.querySelector("#check-bar > div").style.width =
+    (state.checklist.length ? Math.round(done / state.checklist.length * 100) : 0) + "%";
+}
+function renderGuide(){
+  var chips = document.getElementById("guide-chips");
+  chips.innerHTML = GUIDES.map(function(g){
+    return '<button class="chip' + (g.id === currentGuide ? " active" : "") + '" data-guide="' + g.id + '">' + esc(g.name) + '</button>';
+  }).join("");
+  chips.querySelectorAll("[data-guide]").forEach(function(el){
+    el.addEventListener("click", function(){ currentGuide = el.getAttribute("data-guide"); renderGuide(); });
+  });
+  var g = GUIDES.find(function(x){ return x.id === currentGuide; }) || GUIDES[0];
+  document.getElementById("guide-body").innerHTML =
+    "<h2>" + esc(g.name) + "</h2>" + g.secs.map(function(s){
+      return '<div class="guide-sec"><div class="h">' + esc(s[0]) + '</div><div>' + esc(s[1]) + '</div></div>';
+    }).join("");
+}
+function statusBtns(p){
+  function b(st, label, cls){ return '<button class="' + cls + (p.status === st ? " on" : "") + '" data-status="' + st + '" data-pid="' + p.id + '">' + label + '</button>'; }
+  return '<div class="status-btns">' + b("todo","未撮影","st-todo") + b("done","撮影済み","st-done") + b("skip","撮影不要","st-skip") + '</div>';
+}
+function renderProg(){
+  var wrap = document.getElementById("prog-list");
+  var arr = sortedPrograms();
+  if(arr.length === 0){
+    wrap.innerHTML = '<div class="card"><h2>出番・予定</h2><p class="muted" style="margin:0;">まだ出番が登録されていません。下のフォームから、当日のプログラム順に追加してください。</p></div>';
+  } else {
+    wrap.innerHTML = arr.map(function(p, idx){
+      var meta = [];
+      if(p.turn) meta.push(esc(p.turn));
+      if(p.classLabel) meta.push(esc(p.classLabel));
+      if(p.place) meta.push("📍 " + esc(p.place));
+      if(p.moment) meta.push("🎯 " + esc(p.moment));
+      var h = '<div class="prog ' + p.status + '"><div class="top"><div class="ptitle">' + esc(p.title) + '</div>'
+        + (p.time ? '<div class="ptime">' + esc(p.time) + '</div>' : "") + '</div>';
+      if(meta.length) h += '<div class="muted">' + meta.join(" ｜ ") + '</div>';
+      if(p.memo) h += '<div class="muted">メモ：' + esc(p.memo) + '</div>';
+      h += statusBtns(p);
+      h += '<div class="ops">'
+        + '<button class="icon-btn" data-up="' + p.id + '"' + (idx === 0 ? " disabled" : "") + '>↑ 上へ</button>'
+        + '<button class="icon-btn" data-down="' + p.id + '"' + (idx === arr.length - 1 ? " disabled" : "") + '>↓ 下へ</button>'
+        + '<button class="icon-btn" data-edit="' + p.id + '">編集</button>'
+        + '<button class="icon-btn" data-del="' + p.id + '">削除</button></div></div>';
+      return h;
+    }).join("");
+  }
+  wrap.querySelectorAll("[data-status]").forEach(function(el){
+    el.addEventListener("click", function(){
+      var p = state.programs.find(function(x){ return x.id === el.getAttribute("data-pid"); });
+      if(p){ p.status = el.getAttribute("data-status"); saveState(); renderProg(); renderHome(); }
+    });
+  });
+  wrap.querySelectorAll("[data-del]").forEach(function(el){
+    el.addEventListener("click", function(){
+      if(!confirm("この出番を削除しますか？")) return;
+      var id = el.getAttribute("data-del");
+      state.programs = state.programs.filter(function(x){ return x.id !== id; });
+      saveState(); renderProg(); renderHome();
+    });
+  });
+  wrap.querySelectorAll("[data-edit]").forEach(function(el){
+    el.addEventListener("click", function(){
+      var p = state.programs.find(function(x){ return x.id === el.getAttribute("data-edit"); });
+      if(!p) return;
+      document.getElementById("pf-id").value = p.id;
+      document.getElementById("pf-title").value = p.title || "";
+      document.getElementById("pf-time").value = p.time || "";
+      document.getElementById("pf-turn").value = p.turn || "";
+      document.getElementById("pf-class").value = p.classLabel || "";
+      document.getElementById("pf-place").value = p.place || "";
+      document.getElementById("pf-moment").value = p.moment || "";
+      document.getElementById("pf-memo").value = p.memo || "";
+      document.getElementById("prog-form-title").textContent = "出番を編集";
+      document.getElementById("pf-cancel").classList.remove("hidden");
+      document.getElementById("pf-title").scrollIntoView({ behavior:"smooth", block:"center" });
+    });
+  });
+  function swap(id, dir){
+    var disp = sortedPrograms();
+    var i = -1;
+    disp.forEach(function(p, idx){ if(p.id === id) i = idx; });
+    var j = i + dir;
+    if(i < 0 || j < 0 || j >= disp.length) return;
+    // 表示順を order に固定してから入れ替える
+    disp.forEach(function(p, idx){ p.order = idx + 1; });
+    var tmp = disp[i].order; disp[i].order = disp[j].order; disp[j].order = tmp;
+    // 時刻がある同士では時刻順が優先されるため、並べ替えは時刻未入力・同時刻の範囲で効く
+    saveState(); renderProg(); renderHome();
+  }
+  wrap.querySelectorAll("[data-up]").forEach(function(el){
+    el.addEventListener("click", function(){ swap(el.getAttribute("data-up"), -1); });
+  });
+  wrap.querySelectorAll("[data-down]").forEach(function(el){
+    el.addEventListener("click", function(){ swap(el.getAttribute("data-down"), 1); });
+  });
+}
+function fillSettings(){
+  var ev = state.event;
+  document.getElementById("ev-name").value = ev.name || "";
+  document.getElementById("ev-type").value = ev.type || "sports_day";
+  document.getElementById("ev-date").value = ev.date || "";
+  document.getElementById("ev-venue").value = ev.venue || "";
+  document.getElementById("ev-child").value = ev.childLabel || "";
+  document.getElementById("ev-class").value = ev.classLabel || "";
+  document.getElementById("ev-device").value = ev.device || "both";
+}
+function renderAll(){ renderHome(); renderCheck(); renderGuide(); renderProg(); }
+
+/* ---------- events ---------- */
+document.getElementById("tabbar").addEventListener("click", function(e){
+  var btn = e.target.closest("button[data-view]");
+  if(!btn) return;
+  var v = btn.getAttribute("data-view");
+  document.querySelectorAll("#tabbar button").forEach(function(b){ b.classList.toggle("active", b === btn); });
+  document.querySelectorAll(".view").forEach(function(s){ s.classList.toggle("active", s.id === "view-" + v); });
+  window.scrollTo(0, 0);
+});
+document.getElementById("add-check-btn").addEventListener("click", function(){
+  var inp = document.getElementById("new-check-label");
+  var label = inp.value.trim();
+  if(!label){ showToast("項目名を入力してください"); return; }
+  state.checklist.push({ id: uid("c"), label: label, done: false });
+  inp.value = ""; saveState(); renderCheck(); renderHome(); showToast("追加しました");
+});
+document.getElementById("reset-check-btn").addEventListener("click", function(){
+  if(!confirm("チェックリストを初期項目に戻しますか？（追加した項目とチェック状態は消えます）")) return;
+  state = state || defaultState();
+  state.checklist = defaultState().checklist;
+  saveState(); renderCheck(); renderHome(); showToast("初期項目に戻しました");
+});
+document.getElementById("pf-save").addEventListener("click", function(){
+  var title = document.getElementById("pf-title").value.trim();
+  if(!title){ showToast("演目・競技名を入力してください"); return; }
+  var id = document.getElementById("pf-id").value;
+  var vals = {
+    title: title,
+    time: document.getElementById("pf-time").value,
+    turn: document.getElementById("pf-turn").value.trim(),
+    classLabel: document.getElementById("pf-class").value.trim(),
+    place: document.getElementById("pf-place").value.trim(),
+    moment: document.getElementById("pf-moment").value.trim(),
+    memo: document.getElementById("pf-memo").value.trim()
+  };
+  if(id){
+    var p = state.programs.find(function(x){ return x.id === id; });
+    if(p){ Object.keys(vals).forEach(function(k){ p[k] = vals[k]; }); }
+    showToast("更新しました");
+  } else {
+    vals.id = uid("p"); vals.status = "todo";
+    vals.order = state.programs.length + 1;
+    state.programs.push(vals);
+    showToast("追加しました");
+  }
+  document.getElementById("pf-id").value = "";
+  ["pf-title","pf-time","pf-turn","pf-class","pf-place","pf-moment","pf-memo"].forEach(function(i){ document.getElementById(i).value = ""; });
+  document.getElementById("prog-form-title").textContent = "出番を追加";
+  document.getElementById("pf-cancel").classList.add("hidden");
+  saveState(); renderProg(); renderHome();
+});
+document.getElementById("pf-cancel").addEventListener("click", function(){
+  document.getElementById("pf-id").value = "";
+  ["pf-title","pf-time","pf-turn","pf-class","pf-place","pf-moment","pf-memo"].forEach(function(i){ document.getElementById(i).value = ""; });
+  document.getElementById("prog-form-title").textContent = "出番を追加";
+  document.getElementById("pf-cancel").classList.add("hidden");
+});
+document.getElementById("ev-save").addEventListener("click", function(){
+  var name = document.getElementById("ev-name").value.trim();
+  if(!name){ showToast("行事名を入力してください"); return; }
+  state.event = {
+    name: name,
+    type: document.getElementById("ev-type").value,
+    date: document.getElementById("ev-date").value,
+    venue: document.getElementById("ev-venue").value.trim(),
+    childLabel: document.getElementById("ev-child").value.trim(),
+    classLabel: document.getElementById("ev-class").value.trim(),
+    device: document.getElementById("ev-device").value
+  };
+  saveState(); renderHome(); showToast("行事設定を保存しました");
+});
+document.getElementById("export-btn").addEventListener("click", function(){
+  var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "school-navi-backup.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  showToast("バックアップを書き出しました");
+});
+document.getElementById("import-btn").addEventListener("click", function(){
+  document.getElementById("import-file").click();
+});
+document.getElementById("import-file").addEventListener("change", function(e){
+  var file = e.target.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var data = JSON.parse(reader.result);
+      if(!data || data.version !== 1 || !data.event || !Array.isArray(data.checklist) || !Array.isArray(data.programs)) throw new Error("format");
+      if(!confirm("現在のデータを、読み込んだバックアップで置き換えますか？")) return;
+      state = data; saveState(); fillSettings(); renderAll(); showToast("バックアップを読み込みました");
+    }catch(err){ showToast("読み込めませんでした。バックアップファイルをご確認ください"); }
+    e.target.value = "";
+  };
+  reader.readAsText(file);
+});
+document.getElementById("wipe-btn").addEventListener("click", function(){
+  if(!confirm("全データを初期化しますか？（行事設定・チェック・出番がすべて消えます）")) return;
+  if(!confirm("本当に初期化します。よろしいですか？")) return;
+  state = defaultState(); saveState(); fillSettings(); renderAll(); showToast("初期化しました");
+});
+
+/* ---------- init ---------- */
+state = loadState();
+fillSettings();
+renderAll();
+</script>
+</body>
+</html>
